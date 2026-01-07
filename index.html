@@ -105,4 +105,106 @@
     }
 
     function reduceFillers(text) {
-      // Entfernt au
+      // Entfernt ausgewählte Füllwörter in schonender Weise
+      let out = text;
+      for (const w of fillers) {
+        const re = new RegExp(`\\b${w}\\b`, "gi");
+        out = out.replace(re, "");
+      }
+      // Doppelte Leerzeichen nach Entfernen
+      return out.replace(/[ ]{2,}/g, " ").replace(/ ,/g, ",").replace(/ \./g, ".").replace(/\s+\n/g, "\n");
+    }
+
+    function lightTrim(text) {
+      // Glättet wiederholte Phrasen und zu viele Satzzeichen
+      return text
+        .replace(/([!?.,])\1{1,}/g, "$1")
+        .replace(/\b(zum Beispiel|beispielsweise)\b/gi, "z. B.")
+        .replace(/\b(d\.h\.)\b/gi, "d. h.")
+        .replace(/\b(u\. a\.)\b/gi, "u. a.")
+        .replace(/\b(insgesamt|generell|grundsätzlich)\b/gi, (m) => m.toLowerCase())
+        .replace(/\b(Darüber hinaus|Zudem|Außerdem)\b/gi, (m, off, s) => (off === 0 ? m : m.toLowerCase()));
+    }
+
+    function lightActiveVoice(text) {
+      // Sehr leichte Heuristik (keine perfekte Grammatik): "wird ... durchgeführt" -> "führt ... durch"
+      // Vermeidet harte Umformungen.
+      return text
+        .replace(/\bwird durchgeführt\b/gi, "führt man durch")
+        .replace(/\bwird erstellt\b/gi, "erstellt man")
+        .replace(/\bwird genutzt\b/gi, "nutzt man");
+    }
+
+    function applyTone(text, tone) {
+      // Minimalinvasiv – nur typische Floskeln feinjustieren
+      if (tone === "friendly") {
+        return text
+          .replace(/\bSehr geehrte Damen und Herren\b/g, "Hallo zusammen")
+          .replace(/\bMit freundlichen Grüßen\b/g, "Viele Grüße");
+      }
+      if (tone === "professional") {
+        return text
+          .replace(/\bHallo\b/g, "Guten Tag")
+          .replace(/\bLG\b/g, "Mit freundlichen Grüßen");
+      }
+      return text;
+    }
+
+    function rewrite() {
+      const input = $("input").value;
+      if (!input.trim()) {
+        $("output").value = "";
+        $("btnCopy").disabled = true;
+        $("status").textContent = "Bitte erst Text einfügen.";
+        return;
+      }
+
+      let out = input;
+
+      if ($("optTrim").checked) out = lightTrim(out);
+      if ($("optFillers").checked) out = reduceFillers(out);
+      if ($("optActive").checked) out = lightActiveVoice(out);
+
+      out = applyTone(out, $("tone").value);
+      out = normalizeSpaces(out);
+
+      $("output").value = out;
+      $("btnCopy").disabled = !out.trim();
+      $("status").textContent = "Fertig.";
+    }
+
+    async function copyOutput() {
+      const text = $("output").value;
+      if (!text) return;
+
+      try {
+        await navigator.clipboard.writeText(text);
+        $("status").textContent = "In die Zwischenablage kopiert.";
+      } catch (e) {
+        // Fallback
+        $("output").focus();
+        $("output").select();
+        document.execCommand("copy");
+        $("status").textContent = "Kopiert (Fallback).";
+      }
+    }
+
+    function clearAll() {
+      $("input").value = "";
+      $("output").value = "";
+      $("btnCopy").disabled = true;
+      $("status").textContent = "";
+      $("input").focus();
+    }
+
+    $("btnRun").addEventListener("click", rewrite);
+    $("btnCopy").addEventListener("click", copyOutput);
+    $("btnClear").addEventListener("click", clearAll);
+
+    // Ctrl/Cmd+Enter zum Überarbeiten
+    $("input").addEventListener("keydown", (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === "Enter") rewrite();
+    });
+  </script>
+</body>
+</html>
