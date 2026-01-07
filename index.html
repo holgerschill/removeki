@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Text überarbeiten</title>
+  <style>
+    :root { --bg:#0b1220; --card:#111b2e; --text:#e9eefc; --muted:#a9b4d0; --accent:#7aa2ff; --border:#223152; }
+    body { margin:0; font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; background: linear-gradient(180deg, #070b14, var(--bg)); color: var(--text); }
+    .wrap { max-width: 1100px; margin: 0 auto; padding: 24px; }
+    h1 { font-size: 22px; margin: 0 0 6px; }
+    p.sub { margin: 0 0 18px; color: var(--muted); }
+    .grid { display:grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    @media (max-width: 900px){ .grid { grid-template-columns: 1fr; } }
+    .card { background: rgba(17,27,46,0.85); border: 1px solid var(--border); border-radius: 16px; padding: 14px; box-shadow: 0 10px 30px rgba(0,0,0,0.25); }
+    label { display:block; font-size: 12px; letter-spacing: .02em; color: var(--muted); margin-bottom: 8px; }
+    textarea { width: 100%; min-height: 360px; resize: vertical; border-radius: 12px; border: 1px solid var(--border); background: #0b1426; color: var(--text); padding: 12px; line-height: 1.5; font-size: 14px; }
+    .row { display:flex; gap: 10px; flex-wrap: wrap; align-items:center; margin-top: 10px; }
+    .btn { appearance:none; border:1px solid var(--border); background:#0b1426; color:var(--text); padding: 10px 12px; border-radius: 12px; cursor:pointer; }
+    .btn.primary { background: rgba(122,162,255,0.15); border-color: rgba(122,162,255,0.5); }
+    .btn:disabled { opacity:.6; cursor:not-allowed; }
+    select, input[type="checkbox"] { accent-color: var(--accent); }
+    select { border-radius: 12px; border:1px solid var(--border); background:#0b1426; color:var(--text); padding: 10px 12px; }
+    .pill { font-size: 12px; color: var(--muted); border:1px solid var(--border); padding: 6px 10px; border-radius: 999px; }
+    .status { margin-left:auto; font-size: 12px; color: var(--muted); }
+    .small { font-size: 12px; color: var(--muted); margin-top: 10px; line-height: 1.4; }
+    .kbd { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; border:1px solid var(--border); border-bottom-width: 2px; padding: 1px 6px; border-radius: 8px; color: var(--text); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Text überarbeiten (lokal im Browser)</h1>
+    <p class="sub">Hilft beim Kürzen, Glätten, Vereinheitlichen und Stil-Anpassen – ohne deinen Inhalt zu verfälschen.</p>
+
+    <div class="card">
+      <div class="row">
+        <span class="pill">Optionen</span>
+
+        <label style="display:flex; gap:8px; align-items:center; margin:0;">
+          <input id="optTrim" type="checkbox" checked />
+          Kürzen/Redundanz reduzieren
+        </label>
+
+        <label style="display:flex; gap:8px; align-items:center; margin:0;">
+          <input id="optFillers" type="checkbox" checked />
+          Füllwörter reduzieren
+        </label>
+
+        <label style="display:flex; gap:8px; align-items:center; margin:0;">
+          <input id="optActive" type="checkbox" />
+          Mehr aktiv formulieren (leicht)
+        </label>
+
+        <label style="display:flex; gap:8px; align-items:center; margin:0;">
+          Ton:
+          <select id="tone">
+            <option value="neutral" selected>Neutral</option>
+            <option value="friendly">Freundlich</option>
+            <option value="professional">Professionell</option>
+          </select>
+        </label>
+
+        <button id="btnRun" class="btn primary">Überarbeiten</button>
+        <button id="btnClear" class="btn">Leeren</button>
+        <span id="status" class="status"></span>
+      </div>
+
+      <div class="small">
+        Tipp: Nutze <span class="kbd">Strg</span> + <span class="kbd">A</span> / <span class="kbd">Cmd</span> + <span class="kbd">A</span> zum Markieren und dann Copy.
+      </div>
+    </div>
+
+    <div style="height:14px"></div>
+
+    <div class="grid">
+      <div class="card">
+        <label for="input">Eingabe</label>
+        <textarea id="input" placeholder="Füge hier deinen Text ein…"></textarea>
+      </div>
+
+      <div class="card">
+        <div class="row" style="margin-top:0; justify-content: space-between;">
+          <label for="output" style="margin:0;">Ausgabe</label>
+          <button id="btnCopy" class="btn" disabled>Copy</button>
+        </div>
+        <textarea id="output" placeholder="Hier erscheint der überarbeitete Text…" readonly></textarea>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+
+    const fillers = [
+      "eigentlich","sozusagen","irgendwie","ein Stück weit","gewissermaßen",
+      "im Grunde","quasi","praktisch","tatsächlich","letztendlich","halt","eben"
+    ];
+
+    function normalizeSpaces(text) {
+      return text
+        .replace(/[ \t]+/g, " ")
+        .replace(/\n{3,}/g, "\n\n")
+        .replace(/ *\n */g, "\n")
+        .trim();
+    }
+
+    function reduceFillers(text) {
+      // Entfernt au
