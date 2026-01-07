@@ -1,210 +1,112 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="de">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Text überarbeiten</title>
-  <style>
-    :root { --bg:#0b1220; --card:#111b2e; --text:#e9eefc; --muted:#a9b4d0; --accent:#7aa2ff; --border:#223152; }
-    body { margin:0; font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; background: linear-gradient(180deg, #070b14, var(--bg)); color: var(--text); }
-    .wrap { max-width: 1100px; margin: 0 auto; padding: 24px; }
-    h1 { font-size: 22px; margin: 0 0 6px; }
-    p.sub { margin: 0 0 18px; color: var(--muted); }
-    .grid { display:grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-    @media (max-width: 900px){ .grid { grid-template-columns: 1fr; } }
-    .card { background: rgba(17,27,46,0.85); border: 1px solid var(--border); border-radius: 16px; padding: 14px; box-shadow: 0 10px 30px rgba(0,0,0,0.25); }
-    label { display:block; font-size: 12px; letter-spacing: .02em; color: var(--muted); margin-bottom: 8px; }
-    textarea { width: 100%; min-height: 360px; resize: vertical; border-radius: 12px; border: 1px solid var(--border); background: #0b1426; color: var(--text); padding: 12px; line-height: 1.5; font-size: 14px; }
-    .row { display:flex; gap: 10px; flex-wrap: wrap; align-items:center; margin-top: 10px; }
-    .btn { appearance:none; border:1px solid var(--border); background:#0b1426; color:var(--text); padding: 10px 12px; border-radius: 12px; cursor:pointer; }
-    .btn.primary { background: rgba(122,162,255,0.15); border-color: rgba(122,162,255,0.5); }
-    .btn:disabled { opacity:.6; cursor:not-allowed; }
-    select, input[type="checkbox"] { accent-color: var(--accent); }
-    select { border-radius: 12px; border:1px solid var(--border); background:#0b1426; color:var(--text); padding: 10px 12px; }
-    .pill { font-size: 12px; color: var(--muted); border:1px solid var(--border); padding: 6px 10px; border-radius: 999px; }
-    .status { margin-left:auto; font-size: 12px; color: var(--muted); }
-    .small { font-size: 12px; color: var(--muted); margin-top: 10px; line-height: 1.4; }
-    .kbd { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; border:1px solid var(--border); border-bottom-width: 2px; padding: 1px 6px; border-radius: 8px; color: var(--text); }
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LinkedIn Post Humanizer Pro</title>
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background-color: #f3f2ef; display: flex; justify-content: center; padding: 20px; color: #333; }
+        .container { background: white; padding: 30px; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); width: 100%; max-width: 700px; }
+        h1 { color: #0a66c2; font-size: 1.6rem; margin-top: 0; }
+        p { font-size: 0.9rem; color: #666; }
+        textarea { width: 100%; height: 180px; padding: 15px; border: 1px solid #d1d1d1; border-radius: 8px; box-sizing: border-box; font-size: 15px; margin-bottom: 20px; font-family: inherit; }
+        .controls { display: flex; gap: 12px; margin-bottom: 20px; }
+        button { background-color: #0a66c2; color: white; border: none; padding: 12px 24px; border-radius: 24px; font-weight: 600; cursor: pointer; transition: background 0.3s; font-size: 15px; }
+        button:hover { background-color: #004182; }
+        button.secondary { background-color: #f3f2ef; color: #666; border: 1px solid #666; }
+        .output-label { font-weight: bold; margin-bottom: 8px; display: block; color: #0a66c2; }
+        .output-container { position: relative; background: #f8f9fa; border: 1px solid #e0e0e0; padding: 20px; border-radius: 8px; min-height: 120px; white-space: pre-wrap; line-height: 1.5; font-size: 15px; }
+        .copy-btn { margin-top: 15px; background-color: #057642; width: 100%; }
+        .copy-btn:hover { background-color: #045d35; }
+    </style>
 </head>
 <body>
-  <div class="wrap">
-    <h1>Text überarbeiten (lokal im Browser)</h1>
-    <p class="sub">Hilft beim Kürzen, Glätten, Vereinheitlichen und Stil-Anpassen – ohne deinen Inhalt zu verfälschen.</p>
 
-    <div class="card">
-      <div class="row">
-        <span class="pill">Optionen</span>
-
-        <label style="display:flex; gap:8px; align-items:center; margin:0;">
-          <input id="optTrim" type="checkbox" checked />
-          Kürzen/Redundanz reduzieren
-        </label>
-
-        <label style="display:flex; gap:8px; align-items:center; margin:0;">
-          <input id="optFillers" type="checkbox" checked />
-          Füllwörter reduzieren
-        </label>
-
-        <label style="display:flex; gap:8px; align-items:center; margin:0;">
-          <input id="optActive" type="checkbox" />
-          Mehr aktiv formulieren (leicht)
-        </label>
-
-        <label style="display:flex; gap:8px; align-items:center; margin:0;">
-          Ton:
-          <select id="tone">
-            <option value="neutral" selected>Neutral</option>
-            <option value="friendly">Freundlich</option>
-            <option value="professional">Professionell</option>
-          </select>
-        </label>
-
-        <button id="btnRun" class="btn primary">Überarbeiten</button>
-        <button id="btnClear" class="btn">Leeren</button>
-        <span id="status" class="status"></span>
-      </div>
-
-      <div class="small">
-        Tipp: Nutze <span class="kbd">Strg</span> + <span class="kbd">A</span> / <span class="kbd">Cmd</span> + <span class="kbd">A</span> zum Markieren und dann Copy.
-      </div>
+<div class="container">
+    <h1>Humanize for LinkedIn</h1>
+    <p>Dieses Tool entfernt KI-Muster, glättet Zeilenumbrüche und passt den Tonfall für LinkedIn an.</p>
+    
+    <textarea id="inputText" placeholder="KI-generierten Text hier einfügen..."></textarea>
+    
+    <div class="controls">
+        <button onclick="humanizeText()">Text natürlich machen</button>
+        <button class="secondary" onclick="clearAll()">Löschen</button>
     </div>
 
-    <div style="height:14px"></div>
+    <span class="output-label">Ergebnis:</span>
+    <div class="output-container" id="outputText">Dein bearbeiteter Text erscheint hier...</div>
+    <button id="copyBtn" class="copy-btn" onclick="copyToClipboard()" style="display:none;">Text kopieren</button>
+</div>
 
-    <div class="grid">
-      <div class="card">
-        <label for="input">Eingabe</label>
-        <textarea id="input" placeholder="Füge hier deinen Text ein…"></textarea>
-      </div>
+<script>
+    function humanizeText() {
+        let text = document.getElementById('inputText').value;
+        if (!text) return;
 
-      <div class="card">
-        <div class="row" style="margin-top:0; justify-content: space-between;">
-          <label for="output" style="margin:0;">Ausgabe</label>
-          <button id="btnCopy" class="btn" disabled>Copy</button>
-        </div>
-        <textarea id="output" placeholder="Hier erscheint der überarbeitete Text…" readonly></textarea>
-      </div>
-    </div>
-  </div>
+        // --- 1. ZEILENUMBRIÜCHE & STRUKTUR ---
+        // Entfernt mehrfache Leerzeilen (KI macht oft \n\n\n)
+        text = text.replace(/\n\s*\n/g, '\n\n'); 
+        
+        // Entfernt harte Zeilenumbrüche mitten im Satz (falls vorhanden)
+        text = text.replace(/([a-z,])\n([a-z])/g, '$1 $2');
 
-  <script>
-    const $ = (id) => document.getElementById(id);
+        // --- 2. KI-FLOSKELN ENTFERNEN ---
+        const aiPhrases = [
+            /Im heutigen digitalen Zeitalter,?/gi,
+            /In einer Welt, in der/gi,
+            /Es ist wichtig zu verstehen, dass/gi,
+            /Zusammenfassend lässt sich sagen/gi,
+            /Ein weiterer wichtiger Punkt ist/gi,
+            /Nicht nur das, sondern auch/gi,
+            /Darüber hinaus/gi,
+            /Lass uns einen Blick darauf werfen/gi,
+            /Tauchen wir tief ein/gi
+        ];
+        aiPhrases.forEach(p => text = text.replace(p, ""));
 
-    const fillers = [
-      "eigentlich","sozusagen","irgendwie","ein Stück weit","gewissermaßen",
-      "im Grunde","quasi","praktisch","tatsächlich","letztendlich","halt","eben"
-    ];
+        // --- 3. WORD-SWAPS (Menschlicherer Ton) ---
+        const synonyms = {
+            "optimieren": "verbessern",
+            "implementieren": "einbauen",
+            "vorteilhaft": "gut",
+            "entscheidend": "wichtig",
+            "gewährleisten": "dafür sorgen",
+            "basierend auf": "nach",
+            "in Bezug auf": "zu"
+        };
+        for (const [oldW, newW] of Object.entries(synonyms)) {
+            text = text.replace(new RegExp(oldW, 'gi'), newW);
+        }
 
-    function normalizeSpaces(text) {
-      return text
-        .replace(/[ \t]+/g, " ")
-        .replace(/\n{3,}/g, "\n\n")
-        .replace(/ *\n */g, "\n")
-        .trim();
+        // --- 4. LISTEN-STYLING ---
+        // Ersetzt "1. ", "2. " oder "*" durch subtilere Bullets oder entfernt sie
+        text = text.replace(/^\d+\.\s/gm, "• ");
+
+        // --- FINAL CLEANUP ---
+        text = text.trim();
+        // Ersten Buchstaben groß machen, falls durch Löschung von Floskeln kleingeschrieben
+        text = text.charAt(0).toUpperCase() + text.slice(1);
+
+        const outputDiv = document.getElementById('outputText');
+        outputDiv.innerText = text;
+        document.getElementById('copyBtn').style.display = 'block';
     }
 
-    function reduceFillers(text) {
-      // Entfernt ausgewählte Füllwörter in schonender Weise
-      let out = text;
-      for (const w of fillers) {
-        const re = new RegExp(`\\b${w}\\b`, "gi");
-        out = out.replace(re, "");
-      }
-      // Doppelte Leerzeichen nach Entfernen
-      return out.replace(/[ ]{2,}/g, " ").replace(/ ,/g, ",").replace(/ \./g, ".").replace(/\s+\n/g, "\n");
-    }
-
-    function lightTrim(text) {
-      // Glättet wiederholte Phrasen und zu viele Satzzeichen
-      return text
-        .replace(/([!?.,])\1{1,}/g, "$1")
-        .replace(/\b(zum Beispiel|beispielsweise)\b/gi, "z. B.")
-        .replace(/\b(d\.h\.)\b/gi, "d. h.")
-        .replace(/\b(u\. a\.)\b/gi, "u. a.")
-        .replace(/\b(insgesamt|generell|grundsätzlich)\b/gi, (m) => m.toLowerCase())
-        .replace(/\b(Darüber hinaus|Zudem|Außerdem)\b/gi, (m, off, s) => (off === 0 ? m : m.toLowerCase()));
-    }
-
-    function lightActiveVoice(text) {
-      // Sehr leichte Heuristik (keine perfekte Grammatik): "wird ... durchgeführt" -> "führt ... durch"
-      // Vermeidet harte Umformungen.
-      return text
-        .replace(/\bwird durchgeführt\b/gi, "führt man durch")
-        .replace(/\bwird erstellt\b/gi, "erstellt man")
-        .replace(/\bwird genutzt\b/gi, "nutzt man");
-    }
-
-    function applyTone(text, tone) {
-      // Minimalinvasiv – nur typische Floskeln feinjustieren
-      if (tone === "friendly") {
-        return text
-          .replace(/\bSehr geehrte Damen und Herren\b/g, "Hallo zusammen")
-          .replace(/\bMit freundlichen Grüßen\b/g, "Viele Grüße");
-      }
-      if (tone === "professional") {
-        return text
-          .replace(/\bHallo\b/g, "Guten Tag")
-          .replace(/\bLG\b/g, "Mit freundlichen Grüßen");
-      }
-      return text;
-    }
-
-    function rewrite() {
-      const input = $("input").value;
-      if (!input.trim()) {
-        $("output").value = "";
-        $("btnCopy").disabled = true;
-        $("status").textContent = "Bitte erst Text einfügen.";
-        return;
-      }
-
-      let out = input;
-
-      if ($("optTrim").checked) out = lightTrim(out);
-      if ($("optFillers").checked) out = reduceFillers(out);
-      if ($("optActive").checked) out = lightActiveVoice(out);
-
-      out = applyTone(out, $("tone").value);
-      out = normalizeSpaces(out);
-
-      $("output").value = out;
-      $("btnCopy").disabled = !out.trim();
-      $("status").textContent = "Fertig.";
-    }
-
-    async function copyOutput() {
-      const text = $("output").value;
-      if (!text) return;
-
-      try {
-        await navigator.clipboard.writeText(text);
-        $("status").textContent = "In die Zwischenablage kopiert.";
-      } catch (e) {
-        // Fallback
-        $("output").focus();
-        $("output").select();
-        document.execCommand("copy");
-        $("status").textContent = "Kopiert (Fallback).";
-      }
+    function copyToClipboard() {
+        const text = document.getElementById('outputText').innerText;
+        navigator.clipboard.writeText(text).then(() => {
+            const btn = document.getElementById('copyBtn');
+            btn.innerText = "Kopiert!";
+            setTimeout(() => { btn.innerText = "Text kopieren"; }, 2000);
+        });
     }
 
     function clearAll() {
-      $("input").value = "";
-      $("output").value = "";
-      $("btnCopy").disabled = true;
-      $("status").textContent = "";
-      $("input").focus();
+        document.getElementById('inputText').value = "";
+        document.getElementById('outputText').innerText = "Dein bearbeiteter Text erscheint hier...";
+        document.getElementById('copyBtn').style.display = 'none';
     }
+</script>
 
-    $("btnRun").addEventListener("click", rewrite);
-    $("btnCopy").addEventListener("click", copyOutput);
-    $("btnClear").addEventListener("click", clearAll);
-
-    // Ctrl/Cmd+Enter zum Überarbeiten
-    $("input").addEventListener("keydown", (e) => {
-      if ((e.ctrlKey || e.metaKey) && e.key === "Enter") rewrite();
-    });
-  </script>
 </body>
 </html>
